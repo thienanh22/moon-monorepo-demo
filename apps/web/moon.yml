@@ -1,0 +1,50 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+language: typescript
+layer: application
+stack: frontend
+
+project:
+  name: web
+  description: React + Vite web application
+
+dependsOn:
+  - id: ui
+    scope: production
+
+# ─── Per-project toolchain overrides ─────────────────────────────────────────
+toolchains:
+  default: node
+
+  node:
+    version: '24'
+
+  typescript:
+    # web uses bundler resolution (Vite), so references in tsconfig are
+    # for type-checking only — no need to route outDir to cache.
+    routeOutDirToCache: false
+    # Sync ui as a tsconfig reference so VS Code resolves types without building.
+    syncProjectReferences: true
+    syncProjectReferencesToPaths: true
+
+tasks:
+  build:
+    command: 'vite build'
+    toolchains: ['javascript', 'node']
+    deps:
+      - 'ui:build'
+    inputs:
+      - 'src/**/*'
+      - 'index.html'
+      - 'vite.config.ts'
+    outputs:
+      - 'dist'
+    options:
+      runInCI: true
+
+  start:
+    command: 'vite'
+    toolchains: ['javascript', 'node']
+    options:
+      persistent: true
+      runInCI: false

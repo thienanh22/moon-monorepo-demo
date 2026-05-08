@@ -1,0 +1,19 @@
+$schema: 'https://moonrepo.dev/schemas/tasks.json'
+
+# Only inherited by projects that match ALL conditions:
+#   - uses the node toolchain
+#   - is classified as an application layer
+inheritedBy:
+  toolchains:
+    - node
+  layer: application
+
+tasks:
+  # Convenience task: build then typecheck in sequence.
+  ci:
+    deps:
+      - 'build'
+      - 'typecheck'
+      - 'lint'
+    options:
+      runInCI: true

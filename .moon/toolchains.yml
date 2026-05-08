@@ -1,0 +1,62 @@
+$schema: 'https://moonrepo.dev/schemas/toolchain.json'
+
+# ─── Node.js ─────────────────────────────────────────────────────────────────
+# `version` is the workspace-wide fallback (used by packages/ui and root tasks).
+# Per-project overrides live in apps/web/.prototools and apps/api/.prototools.
+node:
+  version: '22.4.0'
+  # Read the version from the nearest .prototools file when running tasks.
+  # This is what enables per-project Node versions — proto walks up from the
+  # task's cwd and picks up apps/web/.prototools (24) or apps/api/.prototools (20).
+  versionFromPrototools: true
+  # Sync the workspace-default version into .nvmrc for tools that read it (nvm/nodenv).
+  syncVersionManagerConfig: nvm
+
+# ─── Package manager ─────────────────────────────────────────────────────────
+pnpm:
+  version: '9.12.0'
+  versionFromPrototools: true
+  # Extra args appended to every `pnpm install` invocation.
+  installArgs:
+    - '--frozen-lockfile'
+
+# ─── JavaScript / package.json ecosystem ─────────────────────────────────────
+javascript:
+  packageManager: pnpm
+
+  # Sync the `packageManager` field in root package.json to match the
+  # version declared above (e.g. "pnpm@9.12.0").
+  syncPackageManagerField: true
+
+  # Auto-sync moon dependsOn relationships as workspace:* deps in package.json.
+  syncProjectWorkspaceDependencies: true
+
+  # Format used when syncing cross-project deps (workspace:* is pnpm-native).
+  dependencyVersionFormat: workspace
+
+  # Run `pnpm dedupe` after installs to keep the lockfile minimal.
+  dedupeOnLockfileChange: true
+
+  # Auto-infer moon tasks from package.json scripts (handy for migration).
+  # Disabled here because all tasks are explicitly declared in moon.yml files.
+  inferTasksFromScripts: false
+
+# ─── TypeScript ──────────────────────────────────────────────────────────────
+typescript:
+  # Auto-create tsconfig.json in referenced projects that are missing one.
+  createMissingConfig: true
+
+  # Insert project references into each tsconfig.json, matching dependsOn.
+  syncProjectReferences: true
+
+  # Also sync references as `paths` aliases so imports resolve without building.
+  syncProjectReferencesToPaths: true
+
+  # Remove stale references when a dependsOn is removed.
+  pruneProjectReferences: true
+
+  # Name of the root tsconfig (moon looks here for shared compiler options).
+  rootConfigFileName: tsconfig.base.json
+
+  # Per-project tsconfig name moon manages.
+  projectConfigFileName: tsconfig.json

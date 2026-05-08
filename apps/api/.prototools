@@ -1,0 +1,2 @@
+# Override: api stays on Node 20 LTS for production stability.
+node = "20"

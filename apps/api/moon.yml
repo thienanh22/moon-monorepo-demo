@@ -1,0 +1,50 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+language: typescript
+layer: application
+stack: backend
+
+project:
+  name: api
+  description: Express REST API server
+
+dependsOn:
+  - id: ui
+    scope: production
+
+# ─── Per-project toolchain overrides ─────────────────────────────────────────
+toolchains:
+  default: node
+
+  node:
+    version: '20'
+
+  typescript:
+    # api compiles to CJS (CommonJS), so we route outDir to cache to avoid
+    # stale .js files sitting next to source in src/.
+    routeOutDirToCache: true
+    syncProjectReferences: true
+    syncProjectReferencesToPaths: true
+    # api does not expose shared types to others, skip reference sources.
+    includeProjectReferenceSources: false
+
+tasks:
+  build:
+    command: 'tsc --build'
+    toolchains: ['javascript', 'node', 'typescript']
+    deps:
+      - 'ui:build'
+    inputs:
+      - 'src/**/*'
+      - 'tsconfig.json'
+    outputs:
+      - 'dist'
+    options:
+      runInCI: true
+
+  start:
+    command: 'node --require ts-node/register src/index.ts'
+    toolchains: ['javascript', 'node']
+    options:
+      persistent: true
+      runInCI: false

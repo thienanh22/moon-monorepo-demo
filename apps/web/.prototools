@@ -1,0 +1,2 @@
+# Override: web requires Node 24 (uses Vite 5 + modern ESM features).
+node = "24"

@@ -1,0 +1,32 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+language: typescript
+layer: library
+
+project:
+  name: ui
+  description: Shared UI components and utilities
+
+# ─── Per-project toolchain overrides ─────────────────────────────────────────
+toolchains:
+  # Explicit default so every task here runs through the Node toolchain.
+  default: node
+
+  typescript:
+    # ui is a library consumed via tsconfig references, so we want outDir
+    # routed to moon's cache (avoids polluting the repo with stale build artifacts).
+    routeOutDirToCache: true
+    # Include source files of referenced projects in this tsconfig's `include`.
+    includeProjectReferenceSources: true
+
+tasks:
+  build:
+    command: 'tsc --build'
+    toolchains: ['javascript', 'node', 'typescript']
+    inputs:
+      - 'src/**/*'
+      - 'tsconfig.json'
+    outputs:
+      - 'dist'
+    options:
+      runInCI: true

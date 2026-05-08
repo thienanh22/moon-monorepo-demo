@@ -1,0 +1,15 @@
+$schema: 'https://moonrepo.dev/schemas/workspace.json'
+
+# Discover all projects via globs
+projects:
+  - 'apps/*'
+  - 'packages/*'
+
+vcs:
+  client: git
+  defaultBranch: main
+  provider: github
+
+pipeline:
+  # Auto-install dependencies when lockfile or manifest changes
+  installDependencies: true

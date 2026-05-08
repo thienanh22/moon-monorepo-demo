@@ -1,0 +1,30 @@
+$schema: 'https://moonrepo.dev/schemas/tasks.json'
+
+# No `inheritedBy` = applies to ALL projects in the workspace.
+# These tasks are automatically merged into every project's task list.
+
+tasks:
+  lint:
+    command: 'eslint --no-error-on-unmatched-pattern .'
+    toolchains: ['javascript', 'node']
+    inputs:
+      - 'src/**/*'
+      - 'eslint.config.js'
+    options:
+      runInCI: true
+
+  typecheck:
+    command: 'tsc --noEmit'
+    toolchains: ['javascript', 'node']
+    inputs:
+      - 'src/**/*'
+      - 'tsconfig.json'
+    options:
+      runInCI: true
+
+  node-version:
+    command: 'node --version'
+    toolchains: ['node']
+    options:
+      cache: false
+      runInCI: false
